@@ -5,7 +5,7 @@ import { VehicleCard, VehicleRow } from '../components/VehicleRow'
 import type { Vehicle } from '../data/vehicles'
 import { useBrokerLabel } from '../lib/brokers'
 
-const COLUMNS = ['Vehicle', 'Godown', 'Inward date', 'Color', 'C/O (Care of)', 'Cut', 'Status', 'Media & docs', '']
+const COLUMNS = ['Vehicle', 'Godown', 'Inward date', 'Color', 'C/O', 'Cut', 'Status', 'Media & docs', '']
 
 export function VehicleListPage({ vehicles }: { vehicles: Vehicle[] }) {
   const [filters, setFilters] = useState<Filters>({ query: '', godown: 'all', cutType: 'all' })
