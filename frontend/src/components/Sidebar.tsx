@@ -5,8 +5,9 @@ import { Icon } from './Icon'
 import { ThemeToggle } from './ThemeToggle'
 
 const NAV = [
-  { href: '#/', label: 'Vehicles', icon: 'directions_car', active: (h: string) => !h.startsWith('#/godowns') },
+  { href: '#/', label: 'Vehicles', icon: 'directions_car', active: (h: string) => !h.startsWith('#/godowns') && !h.startsWith('#/brokers') },
   { href: '#/godowns', label: 'Godowns', icon: 'warehouse', active: (h: string) => h.startsWith('#/godowns') },
+  { href: '#/brokers', label: 'Brokers', icon: 'handshake', active: (h: string) => h.startsWith('#/brokers') },
 ]
 
 function Brand() {

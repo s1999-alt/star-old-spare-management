@@ -3,13 +3,15 @@ import { FilterBar, type Filters } from '../components/FilterBar'
 import { Pagination } from '../components/Pagination'
 import { VehicleCard, VehicleRow } from '../components/VehicleRow'
 import type { Vehicle } from '../data/vehicles'
+import { useBrokerLabel } from '../lib/brokers'
 
-const COLUMNS = ['Vehicle', 'Location', 'Cut', 'Inward', 'Status', 'Media & docs', '']
+const COLUMNS = ['Vehicle', 'Godown', 'Inward date', 'Color', 'C/O (Care of)', 'Cut', 'Status', 'Media & docs', '']
 
 export function VehicleListPage({ vehicles }: { vehicles: Vehicle[] }) {
   const [filters, setFilters] = useState<Filters>({ query: '', godown: 'all', cutType: 'all' })
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
+  const brokerLabel = useBrokerLabel()
 
   const filtered = useMemo(() => {
     const q = filters.query.trim().toLowerCase()
@@ -17,9 +19,12 @@ export function VehicleListPage({ vehicles }: { vehicles: Vehicle[] }) {
       (v) =>
         (filters.godown === 'all' || v.godown === filters.godown) &&
         (filters.cutType === 'all' || v.cutType === filters.cutType) &&
-        (!q || [v.name, v.jobId, v.plate, v.vin].some((s) => s.toLowerCase().includes(q))),
+        (!q ||
+          [v.name, v.jobId, v.plate, v.vin, v.color, brokerLabel(v.brokerId)].some((s) =>
+            s?.toLowerCase().includes(q),
+          )),
     )
-  }, [filters, vehicles])
+  }, [filters, vehicles, brokerLabel])
 
   const rows = filtered.slice((page - 1) * pageSize, page * pageSize)
 
@@ -53,7 +58,7 @@ export function VehicleListPage({ vehicles }: { vehicles: Vehicle[] }) {
                     <th
                       key={i}
                       scope="col"
-                      className={`py-3 ${i === 0 ? 'px-5' : 'px-3'} ${i === 5 ? 'hidden xl:table-cell' : ''}`}
+                      className={`py-3 ${i === 0 ? 'px-5' : 'px-3'} ${c === 'Media & docs' ? 'hidden xl:table-cell' : ''}`}
                     >
                       {c}
                     </th>

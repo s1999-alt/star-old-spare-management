@@ -4,6 +4,7 @@ import { VEHICLES, type Vehicle } from './data/vehicles'
 import { useUser } from './lib/auth'
 import { useHash } from './lib/route'
 import { GodownsPage } from './pages/GodownsPage'
+import { BrokersPage } from './pages/BrokersPage'
 import { LoginPage } from './pages/LoginPage'
 import { VehicleDetailPage } from './pages/VehicleDetailPage'
 import { VehicleListPage } from './pages/VehicleListPage'
@@ -17,10 +18,11 @@ function App() {
   const jobId = match ? decodeURIComponent(match[1]) : null
   const current = jobId ? vehicles.find((v) => v.jobId === jobId) : undefined
   const onGodowns = hash === '#/godowns'
+  const onBrokers = hash === '#/brokers'
 
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [jobId, onGodowns])
+  }, [jobId, onGodowns, onBrokers])
 
   const update = (id: string) => (fn: (v: Vehicle) => Vehicle) =>
     setVehicles((vs) => vs.map((v) => (v.jobId === id ? fn(v) : v)))
@@ -32,10 +34,11 @@ function App() {
       <Sidebar user={user} />
       <div className="flex min-w-0 flex-1 flex-col">
         {/* List stays mounted (hidden) so filters and page survive a round-trip to a detail page. */}
-        <div className={jobId || onGodowns ? 'hidden' : 'flex flex-1 flex-col'}>
+        <div className={jobId || onGodowns || onBrokers ? 'hidden' : 'flex flex-1 flex-col'}>
           <VehicleListPage vehicles={vehicles} />
         </div>
         {onGodowns && <GodownsPage vehicles={vehicles} />}
+        {onBrokers && <BrokersPage vehicles={vehicles} />}
         {jobId &&
           (current ? (
             <VehicleDetailPage key={current.jobId} vehicle={current} onUpdate={update(current.jobId)} />

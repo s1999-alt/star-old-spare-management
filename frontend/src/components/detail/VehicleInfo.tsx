@@ -1,16 +1,20 @@
 import { CUT_LABEL, type Vehicle } from '../../data/vehicles'
+import { useBrokerLabel } from '../../lib/brokers'
 import { fmtDateTime } from '../../lib/format'
 import { useGodownLabel } from '../../lib/godowns'
 import { Section } from '../ui'
 
 export function VehicleInfo({ v }: { v: Vehicle }) {
   const godownLabel = useGodownLabel()
+  const brokerLabel = useBrokerLabel()
   const rows: [string, string, boolean?][] = [
     ['Job ID', `#${v.jobId}`],
     ['Plate', v.plate, true],
     ['VIN', v.vin, true],
     ['Godown', godownLabel(v.godown)],
     ['Bay', v.bay],
+    ['Color', v.color || '—'],
+    ['C/O (Broker)', brokerLabel(v.brokerId) || '—'],
     ['Planned cut', CUT_LABEL[v.cutType]],
     ['Inward', fmtDateTime(v.inward)],
   ]

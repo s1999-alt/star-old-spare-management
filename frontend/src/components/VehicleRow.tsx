@@ -1,4 +1,5 @@
 import { type StatusTone, type Vehicle } from '../data/vehicles'
+import { useBrokerLabel } from '../lib/brokers'
 import { useGodownLabel } from '../lib/godowns'
 import { isOwnerComplete } from '../lib/ids'
 import { navigate, vehiclePath } from '../lib/route'
@@ -53,12 +54,10 @@ function Title({ v }: { v: Vehicle }) {
         title={v.vin}
         onClick={(e) => e.stopPropagation()}
       >
-        {v.name}
+        {v.plate}
       </a>
-      <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-        <span className="text-emerald-700 dark:text-emerald-400">#{v.jobId}</span>
-        <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>
-        <span className="font-mono">{v.plate}</span>
+      <div className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
+        {v.name}
       </div>
     </div>
   )
@@ -67,6 +66,7 @@ function Title({ v }: { v: Vehicle }) {
 /** Desktop table row. */
 export function VehicleRow({ v }: { v: Vehicle }) {
   const godownLabel = useGodownLabel()
+  const brokerLabel = useBrokerLabel()
   return (
     <tr
       className="group cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50"
@@ -77,8 +77,12 @@ export function VehicleRow({ v }: { v: Vehicle }) {
         <div className="text-sm text-slate-800 dark:text-slate-200">{godownLabel(v.godown, true)}</div>
         <div className="text-xs text-slate-500 dark:text-slate-400">{v.bay.split(' (')[0]}</div>
       </td>
-      <td className="whitespace-nowrap px-3 py-4 text-sm text-slate-600 dark:text-slate-400">{cutLabel(v)}</td>
       <td className="whitespace-nowrap px-3 py-4 text-sm text-slate-600 dark:text-slate-400">{fmtDate(v.inward)}</td>
+      <td className="whitespace-nowrap px-3 py-4 text-sm text-slate-600 dark:text-slate-400">{v.color || '—'}</td>
+      <td className="whitespace-nowrap px-3 py-4 text-sm text-slate-700 dark:text-slate-300">
+        {brokerLabel(v.brokerId) || '—'}
+      </td>
+      <td className="whitespace-nowrap px-3 py-4 text-sm text-slate-600 dark:text-slate-400">{cutLabel(v)}</td>
       <td className="whitespace-nowrap px-3 py-4"><Status v={v} /></td>
       <td className="hidden whitespace-nowrap px-3 py-4 xl:table-cell"><Docs v={v} /></td>
       <td className="w-10 pr-4 text-right">
@@ -91,6 +95,8 @@ export function VehicleRow({ v }: { v: Vehicle }) {
 /** Mobile card. */
 export function VehicleCard({ v }: { v: Vehicle }) {
   const godownLabel = useGodownLabel()
+  const brokerLabel = useBrokerLabel()
+  const broker = brokerLabel(v.brokerId)
   return (
     <li
       className="flex cursor-pointer flex-col gap-3 px-4 py-4 active:bg-slate-50 dark:active:bg-slate-800/50"
@@ -101,7 +107,9 @@ export function VehicleCard({ v }: { v: Vehicle }) {
         <Status v={v} />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
-        <span>{godownLabel(v.godown, true)} · {v.bay.split(' (')[0]} · {cutLabel(v)}</span>
+        <span>
+          {godownLabel(v.godown, true)} · {v.color}{broker ? ` · C/O ${broker}` : ''} · {cutLabel(v)}
+        </span>
         <span>{fmtDate(v.inward)}</span>
       </div>
       <Docs v={v} />
