@@ -50,15 +50,13 @@ function Title({ v }: { v: Vehicle }) {
     <div className="min-w-0">
       <a
         href={`#${vehiclePath(v.jobId)}`}
-        className="block truncate font-medium text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400"
+        className="block truncate font-mono text-base font-semibold tracking-wide text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400"
         title={v.vin}
         onClick={(e) => e.stopPropagation()}
       >
         {v.plate}
       </a>
-      <div className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
-        {v.name}
-      </div>
+      <div className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{v.name}</div>
     </div>
   )
 }

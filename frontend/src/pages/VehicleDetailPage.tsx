@@ -2,6 +2,7 @@ import { CutMilestones } from '../components/detail/CutMilestones'
 import { MediaSection } from '../components/detail/MediaSection'
 import { NotesSection } from '../components/detail/NotesSection'
 import { OwnerDocuments } from '../components/detail/OwnerDocuments'
+import { SaleAgreementButton } from '../components/detail/SaleAgreement'
 import { VehicleInfo } from '../components/detail/VehicleInfo'
 import { Icon } from '../components/Icon'
 import { Status } from '../components/VehicleRow'
@@ -23,14 +24,13 @@ export function VehicleDetailPage({
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">{v.name}</h1>
-          <div className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            <span className="text-emerald-700 dark:text-emerald-400">#{v.jobId}</span>
-            <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>
-            <span className="font-mono">{v.plate}</span>
-          </div>
+          <h1 className="font-mono text-2xl font-semibold tracking-wide text-slate-900 dark:text-slate-100 sm:text-3xl">{v.plate}</h1>
+          <div className="mt-1 text-sm text-slate-500 dark:text-slate-400">{v.name}</div>
         </div>
-        <Status v={v} />
+        <div className="flex items-center gap-3">
+          <Status v={v} />
+          <SaleAgreementButton vehicle={v} />
+        </div>
       </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-3">
