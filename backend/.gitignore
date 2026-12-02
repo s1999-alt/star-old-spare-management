@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# uv / virtualenv (commit pyproject.toml, uv.lock, .python-version)
+.venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Django
+*.sqlite3
+*.sqlite3-journal
+media/
+staticfiles/
+*.log
+
+# Backups / dumps (contain customer data)
+*.dump
+*.sql.gz
+*.bak
+backups/
