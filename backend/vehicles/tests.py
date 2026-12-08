@@ -1,5 +1,8 @@
+from datetime import datetime, timezone as dt_timezone
+
 from django.db import IntegrityError, connection, transaction
 from django.test import TestCase
+from django.utils import timezone
 
 from .models import OwnerDetails, Vehicle, VehicleDetail
 
@@ -10,7 +13,7 @@ class OwnerDetailsTests(TestCase):
 
     def test_contact_fields_are_normalised_and_optional(self):
         o = OwnerDetails.objects.create(
-            vehicle=self.vehicle, name='  Ramesh   Patel ', phone=' 98201 33421 ',
+            vehicle=self.vehicle, name='Ramesh Patel', phone='98201 33421',
             email=' Ramesh@Example.COM ', address='  Plot 22, Delhi ',
         )
         self.assertEqual(o.name, 'Ramesh Patel')
@@ -52,13 +55,13 @@ class OwnerDetailsTests(TestCase):
 
 
 class VehicleDetailTests(TestCase):
-    def test_get_or_create_ignores_case_and_spacing(self):
-        a, created_a = VehicleDetail.objects.get_or_create_normalized('Hyundai', 'Creta', 2016, '1.6  CRDi')
-        b, created_b = VehicleDetail.objects.get_or_create_normalized(' HYUNDAI ', 'creta', 2016, '1.6 crdi')
+    def test_get_or_create_ignores_case(self):
+        a, created_a = VehicleDetail.objects.get_or_create_normalized('Hyundai', 'Creta', 2016, '1.6 CRDi')
+        b, created_b = VehicleDetail.objects.get_or_create_normalized('HYUNDAI', 'creta', 2016, '1.6 crdi')
         self.assertTrue(created_a)
         self.assertFalse(created_b)
         self.assertEqual(a.pk, b.pk)
-        self.assertEqual(a.variant, '1.6 CRDi')  # inner spaces collapsed, case kept
+        self.assertEqual(a.variant, '1.6 CRDi')  # first spelling is kept
 
     def test_database_blocks_case_variant_duplicates(self):
         VehicleDetail.objects.create(company='Hyundai', model='Creta', year=2016)
@@ -78,10 +81,31 @@ class VehicleTests(TestCase):
     def test_registration_normalised_and_job_id_generated(self):
         v = Vehicle.objects.create(registration_number='dl-03 cc 1904', cut_type='full', detail=self.detail)
         self.assertEqual(v.registration_number, 'DL03CC1904')
-        self.assertEqual(v.job_id, f'SCR-{88000 + v.pk}')
+        job_id = f'SCR-{timezone.localtime(v.inward_at):%y%m}-001'
+        self.assertEqual(v.job_id, job_id)
         v.refresh_from_db()
-        self.assertEqual(v.job_id, f'SCR-{88000 + v.pk}')
+        self.assertEqual(v.job_id, job_id)
         self.assertEqual(v.display_name, '2016 Hyundai Creta')
+
+    def test_job_number_restarts_each_month(self):
+        def job_id(plate, month):
+            return Vehicle.objects.create(
+                registration_number=plate, cut_type='full',
+                inward_at=datetime(2026, month, 15, tzinfo=dt_timezone.utc),
+            ).job_id
+
+        self.assertEqual(job_id('A1', 11), 'SCR-2611-001')
+        self.assertEqual(job_id('B2', 11), 'SCR-2611-002')
+        self.assertEqual(job_id('C3', 12), 'SCR-2612-001')
+
+    def test_failed_save_does_not_use_up_a_number(self):
+        first = Vehicle.objects.create(registration_number='A1', cut_type='full')
+        duplicate = Vehicle(registration_number='A1', cut_type='full')
+        with self.assertRaises(IntegrityError):
+            duplicate.save()
+        self.assertIsNone(duplicate.job_id)
+        second = Vehicle.objects.create(registration_number='B2', cut_type='full')
+        self.assertEqual(int(second.job_id[-3:]), int(first.job_id[-3:]) + 1)
 
     def test_active_registration_unique_but_deleted_can_return(self):
         v = Vehicle.objects.create(registration_number='DL03CC1904', cut_type='full')

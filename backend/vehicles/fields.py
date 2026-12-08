@@ -12,7 +12,7 @@ class EncryptedCharField(models.TextField):
     """Stores text encrypted with Fernet; Python code sees plain text.
 
     Fernet output is different every time, so you cannot filter or order by this field
-    (filter(aadhaar_number='...') will never match). Use a separate last4 column for display.
+    (filter(aadhaar_number='...') will never match).
     """
 
     def get_prep_value(self, value):
