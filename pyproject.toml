@@ -14,10 +14,10 @@ dependencies = [
     "django-axes>=9.1.0",
     "django-cors-headers>=4.9.0",
     "django-environ>=0.14.0",
+    "django-ninja>=1.8.0",
+    "django-ninja-jwt>=5.4.5",
     "django-simple-history>=3.13.0",
     "django-storages>=1.14.6",
-    "djangorestframework>=3.18.3",
-    "djangorestframework-simplejwt>=5.5.1",
     "gunicorn>=27.0.1",
     "psycopg[binary]>=3.3.9",
 ]
