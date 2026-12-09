@@ -149,6 +149,7 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+MAX_UPLOAD_MB = env.int('MAX_UPLOAD_MB', default=100)
 
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
@@ -159,12 +160,17 @@ USE_B2 = all_or_nothing(
     'B2_BUCKET_NAME', 'B2_ENDPOINT_URL', 'B2_REGION', 'B2_KEY_ID', 'B2_APPLICATION_KEY'
 )
 if USE_B2:
+    # Backblaze shows the endpoint without a scheme, but boto3 needs one.
+    b2_endpoint = env('B2_ENDPOINT_URL')
+    if '://' not in b2_endpoint:
+        b2_endpoint = f'https://{b2_endpoint}'
     STORAGES['default'] = {
         'BACKEND': 'storages.backends.s3.S3Storage',
         'OPTIONS': {
             'bucket_name': env('B2_BUCKET_NAME'),
-            'endpoint_url': env('B2_ENDPOINT_URL'),
+            'endpoint_url': b2_endpoint,
             'region_name': env('B2_REGION'),
+            'signature_version': 's3v4',  # the only one B2 accepts
             'access_key': env('B2_KEY_ID'),
             'secret_key': env('B2_APPLICATION_KEY'),
             'default_acl': None,

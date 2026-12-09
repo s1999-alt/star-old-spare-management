@@ -7,7 +7,11 @@ from ninja_jwt.authentication import JWTAuth
 from ninja_jwt.exceptions import AuthenticationFailed
 
 from accounts.api import router as accounts_router
+from attachments.api import router as attachments_router
 from config.errors import FieldErrors
+from vehicles.api import router as vehicles_router
+from vehicles.owner_api import router as owner_router
+from yard.api import router as yard_router
 
 api = NinjaAPI(
     title='Star Old Spare Parts API',
@@ -17,6 +21,10 @@ api = NinjaAPI(
     openapi_url='/openapi.json' if settings.DEBUG else None,
 )
 api.add_router('/auth/', accounts_router)
+api.add_router('/vehicles/', vehicles_router)
+api.add_router('/vehicles/', attachments_router)
+api.add_router('/vehicles/', owner_router)
+api.add_router('/godowns/', yard_router)
 
 
 @api.exception_handler(FieldErrors)
